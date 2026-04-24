@@ -26,23 +26,24 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     try {
       const body = req.body;
-      
-      // LOG EVERYTHING eBay sends
-      console.log('=== eBay Notification Received ===');
-      console.log('Full payload:', JSON.stringify(body, null, 2));
-      console.log('Topic:', body?.metadata?.topic);
-      console.log('Order ID:', body?.notification?.data?.orderId);
-      console.log('==================================');
+      const topic = body?.metadata?.topic;
+      const username = body?.notification?.data?.username;
+      const userId = body?.notification?.data?.userId;
+      const orderId = body?.notification?.data?.orderId;
+
+      // Log only what matters — topic first
+      console.log(`topic: ${topic}`);
+      if (username) console.log(`username: ${username}`);
+      if (userId) console.log(`userId: ${userId}`);
+      if (orderId) console.log(`orderId: ${orderId}`);
 
       // Only forward ORDER_CONFIRMATION to Make.com
-      if (body?.metadata?.topic === 'ORDER_CONFIRMATION') {
-        console.log('Forwarding to Make.com...');
+      if (topic === 'ORDER_CONFIRMATION') {
         await fetch(MAKE_WEBHOOK, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
-        console.log('Forwarded successfully!');
       }
 
     } catch (err) {
