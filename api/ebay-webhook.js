@@ -32,10 +32,11 @@ export default async function handler(req, res) {
       const orderId = body?.notification?.data?.orderId;
 
       // Log only what matters — topic first
-      console.log(`topic: ${topic}`);
+      
       if (username) console.log(`username: ${username}`);
       if (userId) console.log(`userId: ${userId}`);
       if (orderId) console.log(`orderId: ${orderId}`);
+      console.log(`topic: ${topic}`);
 
       // Only forward ORDER_CONFIRMATION to Make.com
       if (topic === 'ORDER_CONFIRMATION') {
