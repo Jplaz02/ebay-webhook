@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+import crypto from 'crypto';
 
 const VERIFICATION_TOKEN = process.env.EBAY_VERIFICATION_TOKEN;
 const MAKE_WEBHOOK = process.env.MAKE_WEBHOOK_URL;
@@ -14,18 +14,35 @@ export default async function handler(req, res) {
         .createHash('sha256')
         .update(challengeCode + VERIFICATION_TOKEN + ENDPOINT_URL)
         .digest('hex');
-      return res.status(200).json({ challengeResponse: hash });
+      return res
+        .status(200)
+        .setHeader('Content-Type', 'application/json')
+        .json({ challengeResponse: hash });
     }
     return res.status(200).send('OK');
   }
 
-  // Real eBay Sale Notification (POST)
+  // Real eBay Notification (POST)
   if (req.method === 'POST') {
-    await fetch(MAKE_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body)
-    });
+    try {
+      const body = req.body;
+      const topic = body?.metadata?.topic;
+
+      // Only forward ORDER_CONFIRMATION to Make.com
+      // Everything else (MARKETPLACE_ACCOUNT_DELETION, etc.) gets acknowledged but ignored
+      if (topic === 'ORDER_CONFIRMATION') {
+        await fetch(MAKE_WEBHOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+
+    } catch (err) {
+      console.error('Error:', err);
+    }
+
+    // Always return 200 to eBay so it stops retrying
     return res.status(200).send('OK');
   }
 
