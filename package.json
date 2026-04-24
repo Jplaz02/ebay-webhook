@@ -1,0 +1,6 @@
+{
+  "name": "ebay-webhook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "eBay Marketplace Account Deletion webhook → Make.com forwarder"
+}
