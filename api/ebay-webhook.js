@@ -26,23 +26,28 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     try {
       const body = req.body;
-      const topic = body?.metadata?.topic;
+      
+      // LOG EVERYTHING eBay sends
+      console.log('=== eBay Notification Received ===');
+      console.log('Full payload:', JSON.stringify(body, null, 2));
+      console.log('Topic:', body?.metadata?.topic);
+      console.log('Order ID:', body?.notification?.data?.orderId);
+      console.log('==================================');
 
       // Only forward ORDER_CONFIRMATION to Make.com
-      // Everything else (MARKETPLACE_ACCOUNT_DELETION, etc.) gets acknowledged but ignored
-      if (topic === 'ORDER_CONFIRMATION') {
+      if (body?.metadata?.topic === 'ORDER_CONFIRMATION') {
+        console.log('Forwarding to Make.com...');
         await fetch(MAKE_WEBHOOK, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
+        console.log('Forwarded successfully!');
       }
 
     } catch (err) {
       console.error('Error:', err);
     }
-
-    // Always return 200 to eBay so it stops retrying
     return res.status(200).send('OK');
   }
 
